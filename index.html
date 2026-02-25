@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring Data Kalibrasi</title>
+<style>
+    /* RESET & BASE STYLE */
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;font-weight:bold;}
+    :root{
+        --bg:#000;--text:#fff;--accent:#2196f3;--menu:#28a745;
+        --shadow-accent:#1565c0;--shadow-menu:#1b5e20;
+    }
+    body.light{
+        --bg:#f5f5f5;--text:#000;--accent:#1976d2;--menu:#1b8f3a;
+        --shadow-accent:#115293;--shadow-menu:#114d1e;
+    }
+    
+    body{
+        background:var(--bg); color:var(--text); min-height: 100vh; 
+        display:flex; justify-content:center; align-items:flex-start; 
+        padding:10px; transition:0.3s; overflow-x:hidden;
+    }
+
+    .wrapper{width:100%; max-width:480px; display:flex; flex-direction:column; align-items:center;}
+    .wrapper.wide{max-width:100%;}
+    .page{display:none;width:100%;flex-direction:column;align-items:center;}
+    .show{display:flex;}
+    
+    .title{text-align:center;margin-bottom:12px;font-size:20px; line-height:1.4;}
+    .sub-title{font-size: 18px; color: var(--accent); margin-bottom: 15px; text-transform: uppercase;}
+    .instruksi-teks{text-align:center; margin-bottom:10px; font-size:18px; color: var(--accent); text-transform: uppercase;}
+    .input-label{width: 90%; max-width: 300px; text-align: left; font-size: 14px; margin-bottom: 2px; color: var(--text); opacity: 0.9;}
+
+    /* LOGO STYLE */
+    .logo{width:30vw; max-width:110px; height:auto; margin-bottom:15px; filter:brightness(1.2) contrast(1.3) drop-shadow(0 0 10px rgba(255,255,255,0.6));}
+    
+    /* BUTTONS 3D */
+    input {
+        width:90%; max-width:300px; padding:12px; margin-bottom:12px; border:none; border-radius:8px; font-size:16px;
+        background: #222; color: #fff; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+    }
+    body.light input { background: #fff; color: #000; border: 1px solid #ccc; }
+
+    button {
+        width:90%; max-width:300px; padding:12px; margin:4px 0; border:none; border-radius:8px; font-size:16px; cursor:pointer;
+        background:var(--accent); color:#fff; 
+        box-shadow: 0 5px 0 var(--shadow-accent);
+        transition: 0.1s;
+    }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--shadow-accent); }
+    button.secondary { background:#666; box-shadow: 0 5px 0 #444; }
+
+    /* MENU LAYOUT - PERBAIKAN PRESISI TENGAH */
+    .top-row{display:flex; gap:10px; width:90%; max-width:300px; margin-bottom:10px; justify-content:center;}
+    .top-row button{flex:1; height:45px; margin:0;}
+
+    .menu-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center; /* Memastikan semua item di tengah */
+        align-items: center;
+        width: 100%;
+        max-width: 400px;
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    .btn-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 45%; /* Memberi ruang yang sama kiri-kanan */
+        max-width: 150px;
+    }
+
+    .arrow-down {
+        width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
+        border-top: 15px solid var(--accent); margin-bottom: 8px;
+        animation: bounce 0.6s infinite alternate;
+    }
+
+    @keyframes bounce {
+        from { transform: translateY(0); }
+        to { transform: translateY(8px); }
+    }
+    
+    .menu-btn {
+        background:var(--menu); padding:12px 10px; border-radius:8px; cursor:pointer; width: 100%;
+        text-align:center; color:#fff; box-shadow: 0 5px 0 var(--shadow-menu); transition: 0.1s;
+        font-size: 14px;
+    }
+    .menu-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--shadow-menu); }
+    
+    #containerInstruksiBawah { width: 100%; display: none; flex-direction: column; align-items: center; margin-top: 10px; margin-bottom: 5px; }
+    .instruksi-bawah {
+        text-align:center; font-size:16px; color: var(--accent); padding: 8px 15px;
+        border: 2px solid var(--accent); border-radius: 8px; width: 90%; max-width: 300px;
+        background: rgba(33, 150, 243, 0.1); box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+    }
+
+    /* DATA DISPLAY */
+    #tableContainer{width:100%; height:450px; overflow:auto; border:3px solid #333; background:white; border-radius: 8px;}
+    table{border-collapse:collapse; width:100%; min-width:1400px; color:#000; font-size:13px;}
+    th, td{border:2px solid #333; padding:12px 8px; text-align:center; white-space:nowrap;}
+    th{background:#4CAF50; color:white; position:sticky; top:0; z-index:2;}
+    
+    .tp-container{width:95%; background: rgba(255,255,255,0.05); padding:15px; border-radius:12px; border:1px solid var(--accent);}
+    body.light .tp-container{background:#fff;}
+    .tp-info{display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:8px; width:100%; margin-bottom:15px;}
+    .tp-card { padding:12px 5px; border-radius:8px; background:var(--menu); color:#fff; text-align:center; box-shadow: 0 4px 0 var(--shadow-menu); }
+    .tp-card span{display:block; font-size:9px; opacity:0.9; margin-bottom:4px;}
+    
+    .tp-iframe-item { margin-bottom: 15px; }
+    .tp-iframe-item iframe{width:100%; height:230px; border:1px solid #444; border-radius:8px; background:#fff; box-shadow: 0 4px 10px rgba(0,0,0,0.3);}
+</style>
+</head>
+<body onload="setScroll(false)">
+
+<div class="wrapper" id="mainWrapper">
+
+  <div id="loginPage" class="page show">
+    <div class="title">Monitoring Data Kalibrasi</div>
+    <img src="https://drive.google.com/thumbnail?id=1aaUH4cIZOsuK1JyWdcr0Frxn6QjwbD0R&sz=w1000" class="logo">
+    <div class="sub-title">Masukkan Data Diri</div>
+    <div class="input-label">Nama Lengkap</div>
+    <input type="text" id="nama" placeholder="Hanya Huruf Saja..." oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
+    <div class="input-label">Nim Lengkap</div>
+    <input type="tel" id="nim" placeholder="Hanya Angka Saja..." inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+    <button onclick="login()">Login</button>
+    <button class="secondary" onclick="toggleTheme()">Tema</button>
+  </div>
+
+  <div id="menuPage" class="page">
+    <div class="title">Monitoring Data Kalibrasi</div>
+    <img src="https://drive.google.com/thumbnail?id=1aaUH4cIZOsuK1JyWdcr0Frxn6QjwbD0R&sz=w1000" class="logo">
+    <div class="instruksi-teks">Silahkan Klik Menu</div>
+    <div class="top-row">
+      <button class="secondary" onclick="toggleTheme()">Tema</button>
+      <button id="btnMenu" onclick="tampilkanMenu()">Menu</button>
+    </div>
+    <div id="containerInstruksiBawah">
+      <div id="pilihText" class="instruksi-bawah">Silahkan Pilih Alat</div>
+    </div>
+    <div id="menuAlat" class="menu-row"></div>
+  </div>
+
+  <div id="gsPage" class="page">
+    <div class="title">Monitoring Data Kalibrasi</div>
+    <img src="https://drive.google.com/thumbnail?id=1aaUH4cIZOsuK1JyWdcr0Frxn6QjwbD0R&sz=w1000" class="logo">
+    <div id="judulAlatGS" style="color:var(--accent); margin-bottom:15px; font-size:18px; text-transform:uppercase;"></div>
+    <div id="tableContainer">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Tanggal/Waktu</th>
+            <th>Nama Petugas</th>
+            <th>Nim Petugas</th>
+            <th>Alat</th>
+            <th>Lokasi</th>
+            <th>Set Point</th>
+            <th>Hasil</th>
+            <th>Status</th>
+            <th>Suhu Ruang</th>
+            <th>Kelembapan Ruang</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <button class="secondary" onclick="backToMenu()" style="margin-top:15px;">Back</button>
+  </div>
+
+  <div id="thingspeakPage" class="page">
+    <div class="title">Monitoring Data Kalibrasi</div>
+    <img src="https://drive.google.com/thumbnail?id=1aaUH4cIZOsuK1JyWdcr0Frxn6QjwbD0R&sz=w1000" class="logo">
+    <div id="judulBesarTS" style="color:var(--accent); margin-bottom:10px; font-size:16px; text-transform:uppercase;"></div>
+    <div class="tp-container">
+      <div class="tp-info">
+        <div class="tp-card"><span>SUHU</span><div id="infoSuhu">--</div></div>
+        <div class="tp-card"><span>KELEMBAPAN</span><div id="infoKelembapan">--</div></div>
+        <div class="tp-card"><span>TEKANAN</span><div id="infoTekanan">--</div></div>
+      </div>
+      <div id="tpGraphs"></div>
+    </div>
+    <button class="secondary" onclick="backToMenu()" style="margin-top:15px;">Back</button>
+  </div>
+
+</div>
+
+<script>
+let refreshInterval;
+let alatAktif="";
+let menuDitampilkan=false;
+let lastMenuState = { alatAktif:"", menuDitampilkan:false };
+
+function setScroll(enable) {
+    document.body.style.overflowY = enable ? "auto" : "hidden";
+    if(!enable) window.scrollTo(0, 0);
+}
+
+function login(){
+  if(document.getElementById("nama").value && document.getElementById("nim").value){
+    loginPage.classList.remove("show");
+    menuPage.classList.add("show");
+  } else { alert("Mohon lengkapi Nama dan NIM!"); }
+}
+
+function toggleTheme(){document.body.classList.toggle("light");}
+
+function tampilkanMenu(){
+  if(menuDitampilkan) return;
+  document.getElementById("containerInstruksiBawah").style.display = 'flex';
+  let menuAlat = document.getElementById("menuAlat");
+  menuAlat.innerHTML="";
+  
+  // RESET STYLE MENU ALAT (Berbaris/Grid)
+  menuAlat.style.flexDirection = "row";
+  menuAlat.style.gap = "15px";
+
+  ["Tensi Meter","Nebulizer","Suction Pump"].forEach(alat=>{
+    let container = document.createElement("div");
+    container.className = "btn-container";
+    let arrow = document.createElement("div");
+    arrow.className = "arrow-down";
+    let btn=document.createElement("div");
+    btn.className="menu-btn";
+    btn.innerText=alat;
+    btn.onclick=()=>tampilPilihan(alat);
+    container.appendChild(arrow);
+    container.appendChild(btn);
+    menuAlat.appendChild(container);
+  });
+  menuDitampilkan=true;
+}
+
+function tampilPilihan(alat){
+  alatAktif=alat;
+  lastMenuState={ alatAktif:alat, menuDitampilkan:true };
+  document.getElementById("pilihText").innerText="Opsi: "+alat;
+  let menuAlat = document.getElementById("menuAlat");
+  menuAlat.innerHTML="";
+  
+  // STYLE UNTUK PILIHAN A/B (Vertikal & Rapat)
+  menuAlat.style.flexDirection = "column";
+  menuAlat.style.gap = "0px"; 
+
+  let btnGS=document.createElement("button");
+  btnGS.innerText="Pilihan A (Google Sheet)";
+  btnGS.onclick=()=>openGoogleSheet(alat);
+  menuAlat.appendChild(btnGS);
+
+  let btnTS=document.createElement("button");
+  btnTS.innerText="Pilihan B (Thingspeak)";
+  btnTS.onclick=()=>openThingspeak(alat);
+  menuAlat.appendChild(btnTS);
+
+  let btnBack=document.createElement("button");
+  btnBack.innerText="Back";
+  btnBack.className="secondary";
+  btnBack.onclick=kembaliMenu;
+  menuAlat.appendChild(btnBack);
+}
+
+function kembaliMenu(){ menuDitampilkan=false; tampilkanMenu(); }
+
+const GS_URLS={"Tensi Meter":"https://script.google.com/macros/s/AKfycbzAV2kXA4QbyClWZg-3gQbknQikm886Z92TKfm1UegE7JL6aO0mnhvu0fTSTLnGUnnG/exec?gid=1391128071","Nebulizer":"https://script.google.com/macros/s/AKfycbzAV2kXA4QbyClWZg-3gQbknQikm886Z92TKfm1UegE7JL6aO0mnhvu0fTSTLnGUnnG/exec?gid=623682674","Suction Pump":"https://script.google.com/macros/s/AKfycbzAV2kXA4QbyClWZg-3gQbknQikm886Z92TKfm1UegE7JL6aO0mnhvu0fTSTLnGUnnG/exec?gid=1419463997"};
+const TS_CONFIG={"Suction Pump":{id:"3186727",key:"0O6P4ICXRGF9LJED",unit:"mmHg"},"Nebulizer":{id:"3252173",key:"1X0M5EG62NYR1Z7C",unit:"Bar"},"Tensi Meter":{id:"3254030",key:"T852AS44FWN8WXBU",unit:"mmHg"}};
+
+function formatNum(val){if(val==null||String(val).trim()===""||val==="-")return "-"; let n=parseFloat(val); return isNaN(n)?val:n.toFixed(2);}
+function formatTanggal(input){if(!input||input==="-")return "-"; let d=new Date(input); return isNaN(d.getTime())?input:d.toLocaleString('id-ID');}
+
+async function openGoogleSheet(alat){
+  clearInterval(refreshInterval);
+  setScroll(true);
+  document.getElementById("mainWrapper").classList.add("wide");
+  menuPage.classList.remove("show");
+  gsPage.classList.add("show");
+  document.getElementById("judulAlatGS").innerText="Unit "+alat;
+  const tbody=document.getElementById("tableBody");
+  tbody.innerHTML=`<tr><td colspan="11">Loading...</td></tr>`;
+  async function loadGS(){
+    try{
+      let res=await fetch(GS_URLS[alat]);
+      let data=await res.json();
+      tbody.innerHTML="";
+      data.forEach((row,i)=>{
+        let r={}; for(let k in row){r[k.trim().toUpperCase().replace(/[^A-Z]/g,"")]=row[k];}
+        let tr=document.createElement("tr");
+        let isi=[i+1,formatTanggal(r["TANGGALJAM"]),r["NAMAPETUGAS"]||"-",r["NIMPETUGAS"]||"-",r["NAMAALAT"]||"-",r["LOKASIALAT"]||"-",r["SETPOINT"]||"-",r["HASILPENGUKURAN"]||"-",r["STATUSALAT"]||"-",r["SUHURUANG"]||"-",r["KELEMBAPANRUANG"]||"-"];
+        isi.forEach(v=>{let td=document.createElement("td"); td.textContent=v; tr.appendChild(td);});
+        tbody.appendChild(tr);
+      });
+    }catch(e){}
+  }
+  await loadGS(); refreshInterval=setInterval(loadGS, 10000);
+}
+
+async function openThingspeak(alat){
+  clearInterval(refreshInterval);
+  setScroll(true);
+  let conf=TS_CONFIG[alat];
+  menuPage.classList.remove("show");
+  thingspeakPage.classList.add("show");
+  document.getElementById("judulBesarTS").innerText="Monitoring "+alat;
+  async function updateTS(){
+    try{
+      let apiKeyParam=(conf.key)?`&api_key=${conf.key}`:"";
+      let res=await fetch(`https://api.thingspeak.com/channels/${conf.id}/feeds/last.json?${apiKeyParam}`);
+      let val=await res.json();
+      document.getElementById("infoSuhu").innerText=formatNum(val.field1)+" °C";
+      document.getElementById("infoKelembapan").innerText=formatNum(val.field2)+" %";
+      document.getElementById("infoTekanan").innerText=formatNum(val.field3)+" "+conf.unit;
+      let ts = new Date().getTime(); 
+      document.getElementById("tpGraphs").innerHTML=`
+        <div class="tp-iframe-item"><iframe src="https://thingspeak.com/channels/${conf.id}/charts/1?dynamic=true&results=60&type=line${apiKeyParam}&title=Grafik%20Suhu&_=${ts}"></iframe></div>
+        <div class="tp-iframe-item"><iframe src="https://thingspeak.com/channels/${conf.id}/charts/2?dynamic=true&results=60&type=line${apiKeyParam}&title=Grafik%20Kelembapan&_=${ts}"></iframe></div>
+        <div class="tp-iframe-item"><iframe src="https://thingspeak.com/channels/${conf.id}/charts/3?dynamic=true&results=60&type=line${apiKeyParam}&title=Grafik%20Tekanan&_=${ts}"></iframe></div>`;
+    }catch(e){}
+  }
+  await updateTS(); refreshInterval=setInterval(updateTS, 10000);
+}
+
+function backToMenu(){
+  clearInterval(refreshInterval);
+  setScroll(false);
+  gsPage.classList.remove("show");
+  thingspeakPage.classList.remove("show");
+  document.getElementById("mainWrapper").classList.remove("wide");
+  menuPage.classList.add("show");
+  if(lastMenuState.menuDitampilkan){ tampilPilihan(lastMenuState.alatAktif); }
+}
+</script>
+</body>
+</html>
